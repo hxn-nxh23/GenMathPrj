@@ -1,0 +1,598 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kid Grocery - Price Calculator</title>
+
+    <!-- EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #101010;
+            color: white;
+        }
+
+        header {
+            background: #050505;
+            padding: 20px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            border-bottom: 2px solid #d6ad48;
+        }
+
+            header span {
+                color: #e5b943;
+            }
+
+        .hero {
+            background: #191919;
+            text-align: center;
+            padding: 40px 15px;
+        }
+
+            .hero h1 {
+                color: #e5b943;
+                font-size: 36px;
+            }
+
+            .hero p {
+                color: #ccc;
+                margin-top: 12px;
+            }
+
+        .decorations {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            padding: 25px 10px;
+            background: #141414;
+            font-size: 38px;
+            border-bottom: 1px solid #a88739;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .calculator {
+            background: #1c1c1c;
+            padding: 28px;
+            border: 2px solid #d6ad48;
+            border-radius: 18px;
+        }
+
+            .calculator h2,
+            .receipt h2 {
+                color: #e5b943;
+                text-align: center;
+                margin-bottom: 25px;
+            }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #e5b943;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: #101010;
+            color: white;
+            border: 1px solid #666;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+            input:focus {
+                border-color: #e5b943;
+            }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .calculate {
+            flex: 2;
+            background: #e5b943;
+            color: #111;
+        }
+
+        .reset {
+            flex: 1;
+            background: #444;
+            color: white;
+        }
+
+        .receipt {
+            background: #222;
+            color: white;
+            padding: 28px;
+            border-radius: 18px;
+            border-top: 7px solid #d6ad48;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 16px 0;
+            border-bottom: 1px dashed #777;
+            color: #ddd;
+        }
+
+            .receipt-line strong {
+                color: white;
+                text-align: right;
+            }
+
+        .discount {
+            color: #ff6969 !important;
+        }
+
+        .total {
+            background: linear-gradient(135deg, #f8d46b, #d6ad48);
+            padding: 22px 10px;
+            margin-top: 22px;
+            border-radius: 13px;
+            text-align: center;
+            color: #111;
+        }
+
+            .total p {
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
+
+            .total h1 {
+                font-size: 30px;
+                overflow-wrap: anywhere;
+            }
+
+        .note {
+            text-align: center;
+            margin-top: 20px;
+            color: #bbb;
+            font-size: 14px;
+        }
+
+        /* EMAIL RECEIPT */
+        .email-section {
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid #777;
+        }
+
+            .email-section h3 {
+                text-align: center;
+                color: #e5b943;
+                margin-bottom: 18px;
+            }
+
+        .send-button {
+            width: 100%;
+            background: #e5b943;
+            color: #111;
+            margin-top: 15px;
+        }
+
+            .send-button:disabled {
+                opacity: .5;
+                cursor: not-allowed;
+            }
+
+        .email-status {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 15px;
+            color: #e5b943;
+            overflow-wrap: anywhere;
+        }
+
+        .bottom-name {
+            text-align: center;
+            padding: 25px;
+            background: #050505;
+            color: #e5b943;
+            border-top: 1px solid #d6ad48;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .members {
+            text-align: center;
+            padding: 25px 10px 35px;
+            background: #141414;
+            color: white;
+            border-top: 1px solid #d6ad48;
+        }
+
+            .members h3 {
+                color: #e5b943;
+                font-size: 19px;
+                margin-bottom: 15px;
+            }
+
+            .members p {
+                font-size: 16px;
+                margin: 8px 0;
+                font-weight: bold;
+                letter-spacing: 1px;
+            }
+
+        @media(max-width: 700px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .decorations {
+                font-size: 32px;
+                gap: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        🛒 Kid <span>Grocery</span>
+    </header>
+
+    <section class="hero">
+        <h1>Price Calculator</h1>
+        <p>Calculate your discount and mark up easily!</p>
+    </section>
+
+    <div class="decorations">
+        <span>🍎</span>
+        <span>🥕</span>
+        <span>🥛</span>
+        <span>🍞</span>
+        <span>🍑</span>
+        <span>🥬</span>
+    </div>
+
+    <div class="main-container">
+
+        <section class="calculator">
+
+            <h2>Product Details</h2>
+
+            <div class="input-group">
+                <label>Original Price (₱)</label>
+                <input type="number" id="price"
+                       placeholder="Enter original price"
+                       min="0" step="any">
+            </div>
+
+            <div class="input-group">
+                <label>Discount (%)</label>
+                <input type="number" id="discount"
+                       placeholder="Enter discount"
+                       min="0" max="100" step="any">
+            </div>
+
+            <div class="input-group">
+                <label>Mark Up (%)</label>
+                <input type="number" id="markup"
+                       placeholder="Enter mark up"
+                       min="0" step="any">
+            </div>
+
+            <div class="buttons">
+                <button class="calculate" onclick="calculatePrice()">
+                    Calculate
+                </button>
+
+                <button class="reset" onclick="resetCalculator()">
+                    ↻ Reset
+                </button>
+            </div>
+
+        </section>
+
+        <section class="receipt">
+
+            <h2>Price Summary</h2>
+
+            <div class="receipt-line">
+                <span>Original Price:</span>
+                <strong id="original">₱0.00</strong>
+            </div>
+
+            <div class="receipt-line">
+                <span>Discount:</span>
+                <strong class="discount" id="discountAmount">- ₱0.00</strong>
+            </div>
+
+            <div class="receipt-line">
+                <span>Discounted Price:</span>
+                <strong id="discounted">₱0.00</strong>
+            </div>
+
+            <div class="receipt-line">
+                <span>Mark Up:</span>
+                <strong id="markupAmount">+ ₱0.00</strong>
+            </div>
+
+            <div class="total">
+                <p>FINAL SELLING PRICE</p>
+                <h1 id="selling">₱0.00</h1>
+            </div>
+
+            <p class="note" id="message">
+                Your price summary will appear here.
+            </p>
+
+            <!-- EMAIL RECEIPT -->
+            <div class="email-section">
+
+                <h3>📧 Email Receipt</h3>
+
+                <div class="input-group">
+                    <label>Customer Email Address</label>
+                    <input type="email" id="customerEmail"
+                           placeholder="Enter your Gmail address">
+                </div>
+
+                <button class="send-button"
+                        id="sendButton"
+                        onclick="sendReceipt()">
+                    ✉ Send Receipt
+                </button>
+
+                <p class="email-status" id="emailStatus"></p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <div class="bottom-name">
+        🛒 Kid Grocery
+    </div>
+
+    <div class="members">
+        <h3>PROJECT MEMBERS:</h3>
+        <p>BARUC</p>
+        <p>CADAG</p>
+        <p>RIVEL</p>
+        <p>ORTIZ</p>
+        <p>PEREZ</p>
+    </div>
+
+    <script>
+
+// EMAILJS CONFIGURATION
+emailjs.init({
+    publicKey: "t_mPddyw5MRv0CSVl"
+});
+
+const SERVICE_ID = "service_10orwio";
+const TEMPLATE_ID = "template_o0cf8ko";
+
+let lastCalculation = null;
+
+function peso(amount) {
+    return amount.toLocaleString("en-PH", {
+        style: "currency",
+        currency: "PHP",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// CALCULATE PRICE
+function calculatePrice() {
+
+    let originalPrice =
+        document.getElementById("price").value;
+
+    let discount =
+        document.getElementById("discount").value;
+
+    let markUp =
+        document.getElementById("markup").value;
+
+    if (
+        originalPrice === "" ||
+        discount === "" ||
+        markUp === ""
+    ) {
+        alert("Please fill in all fields!");
+        return;
+    }
+
+    originalPrice = Number(originalPrice);
+    discount = Number(discount);
+    markUp = Number(markUp);
+
+    if (
+        !Number.isFinite(originalPrice) ||
+        !Number.isFinite(discount) ||
+        !Number.isFinite(markUp) ||
+        originalPrice < 0 ||
+        discount < 0 ||
+        discount > 100 ||
+        markUp < 0
+    ) {
+        alert("Please enter valid numbers!");
+        return;
+    }
+
+    let discountAmount =
+        originalPrice * discount / 100;
+
+    let discountedPrice =
+        originalPrice - discountAmount;
+
+    let markUpAmount =
+        discountedPrice * markUp / 100;
+
+    let sellingPrice =
+        discountedPrice + markUpAmount;
+
+    // SAVE COMPUTATION
+    lastCalculation = {
+        originalPrice,
+        discount,
+        discountAmount,
+        discountedPrice,
+        markUp,
+        markUpAmount,
+        sellingPrice
+    };
+
+    // DISPLAY RESULTS
+    document.getElementById("original").textContent =
+        peso(originalPrice);
+
+    document.getElementById("discountAmount").textContent =
+        "- " + peso(discountAmount);
+
+    document.getElementById("discounted").textContent =
+        peso(discountedPrice);
+
+    document.getElementById("markupAmount").textContent =
+        "+ " + peso(markUpAmount);
+
+    document.getElementById("selling").textContent =
+        peso(sellingPrice);
+
+    document.getElementById("message").textContent =
+        "Thank you for shopping at Kid Grocery!";
+
+    document.getElementById("emailStatus").textContent = "";
+}
+
+// SEND EMAIL RECEIPT
+async function sendReceipt() {
+
+    if (!lastCalculation) {
+        alert("Please calculate the price first!");
+        return;
+    }
+
+    const customerEmail =
+        document.getElementById("customerEmail").value.trim();
+
+    if (!customerEmail ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+        alert("Please enter a valid email address!");
+        return;
+    }
+
+    const c = lastCalculation;
+
+    const templateParams = {
+        to_email: customerEmail,
+        email: customerEmail,
+        original_price: peso(c.originalPrice),
+        discount: c.discount + "%",
+        discounted_price: peso(c.discountedPrice),
+        markup: c.markUp + "% (" + peso(c.markUpAmount) + ")",
+        selling_price: peso(c.sellingPrice)
+    };
+
+    const button = document.getElementById("sendButton");
+    const status = document.getElementById("emailStatus");
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+    status.textContent = "Sending your receipt...";
+
+    try {
+
+        await emailjs.send(
+            SERVICE_ID,
+            TEMPLATE_ID,
+            templateParams
+        );
+
+        status.textContent =
+            "✓ Receipt successfully sent to " + customerEmail;
+
+        status.style.color = "#7CDB91";
+
+    } catch (error) {
+
+        console.error("EmailJS Error:", error);
+
+        status.textContent =
+            "Unable to send receipt. Please check your EmailJS settings.";
+
+        status.style.color = "#ff6969";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "✉ Send Receipt";
+
+    }
+}
+
+// RESET
+function resetCalculator() {
+
+    document.getElementById("price").value = "";
+    document.getElementById("discount").value = "";
+    document.getElementById("markup").value = "";
+    document.getElementById("customerEmail").value = "";
+
+    document.getElementById("original").textContent = "₱0.00";
+    document.getElementById("discountAmount").textContent = "- ₱0.00";
+    document.getElementById("discounted").textContent = "₱0.00";
+    document.getElementById("markupAmount").textContent = "+ ₱0.00";
+    document.getElementById("selling").textContent = "₱0.00";
+
+    document.getElementById("message").textContent =
+        "Your price summary will appear here.";
+
+    document.getElementById("emailStatus").textContent = "";
+
+    lastCalculation = null;
+}
+
+    </script>
+
+</body>
+</html>
